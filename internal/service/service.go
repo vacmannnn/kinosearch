@@ -29,3 +29,12 @@ func (s *Service) GetMovie(ctx context.Context, id int32) (domain.Movie, bool, e
 
 	return movie, found, nil
 }
+
+func (s *Service) GetLastMovie(ctx context.Context) (domain.Movie, bool, error) {
+	movie, found, err := s.moviesStorage.GetLastMovie(ctx)
+	if err != nil {
+		return domain.Movie{}, false, fmt.Errorf("get last movie from database: %w", err)
+	}
+
+	return movie, found, nil
+}

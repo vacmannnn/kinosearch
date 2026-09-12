@@ -9,6 +9,29 @@ import (
 	"context"
 )
 
+const getLastMovie = `-- name: GetLastMovie :one
+SELECT
+    id,
+    title,
+    year,
+    director
+FROM movies
+ORDER BY id DESC
+LIMIT 1
+`
+
+func (q *Queries) GetLastMovie(ctx context.Context) (Movie, error) {
+	row := q.db.QueryRow(ctx, getLastMovie)
+	var i Movie
+	err := row.Scan(
+		&i.ID,
+		&i.Title,
+		&i.Year,
+		&i.Director,
+	)
+	return i, err
+}
+
 const getMovieByID = `-- name: GetMovieByID :one
 SELECT
     id,

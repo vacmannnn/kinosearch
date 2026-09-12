@@ -9,6 +9,7 @@ import (
 )
 
 type Querier interface {
+	GetLastMovie(ctx context.Context) (Movie, error)
 	GetMovieByID(ctx context.Context, id int32) (Movie, error)
 }
 

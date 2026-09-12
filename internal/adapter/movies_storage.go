@@ -41,3 +41,22 @@ func (s *MoviesStorage) GetMovieByID(ctx context.Context, id int32) (domain.Movi
 		Director: movie.Director,
 	}, true, nil
 }
+
+func (s *MoviesStorage) GetLastMovie(ctx context.Context) (domain.Movie, bool, error) {
+	movie, err := s.queries.GetLastMovie(ctx)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return domain.Movie{}, false, nil
+		}
+
+		s.logger.Error("failed to get last movie from database", "error", err)
+		return domain.Movie{}, false, err
+	}
+
+	return domain.Movie{
+		ID:       movie.ID,
+		Title:    movie.Title,
+		Year:     movie.Year,
+		Director: movie.Director,
+	}, true, nil
+}

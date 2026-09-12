@@ -10,6 +10,7 @@ import (
 func NewRouter(handler *Handler) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /swagger/", httpSwagger.WrapHandler)
+	mux.HandleFunc("GET /secret-last-comic", handler.secretLastComic)
 	mux.HandleFunc("GET /", handler.getMovie)
 	return mux
 }
