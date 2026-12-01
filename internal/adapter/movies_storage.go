@@ -34,12 +34,7 @@ func (s *MoviesStorage) GetMovieByID(ctx context.Context, id int32) (domain.Movi
 		return domain.Movie{}, false, err
 	}
 
-	return domain.Movie{
-		ID:       movie.ID,
-		Title:    movie.Title,
-		Year:     movie.Year,
-		Director: movie.Director,
-	}, true, nil
+	return domainMovie(movie), true, nil
 }
 
 func (s *MoviesStorage) GetLastMovie(ctx context.Context) (domain.Movie, bool, error) {
@@ -53,10 +48,19 @@ func (s *MoviesStorage) GetLastMovie(ctx context.Context) (domain.Movie, bool, e
 		return domain.Movie{}, false, err
 	}
 
+	return domainMovie(movie), true, nil
+}
+
+func domainMovie(movie db.Movie) domain.Movie {
 	return domain.Movie{
-		ID:       movie.ID,
-		Title:    movie.Title,
-		Year:     movie.Year,
-		Director: movie.Director,
-	}, true, nil
+		ID:              movie.ID,
+		Title:           movie.Title,
+		Year:            movie.Year,
+		Director:        movie.Director,
+		Genre:           movie.Genre,
+		DurationMinutes: movie.DurationMinutes,
+		WikidataID:      movie.WikidataID,
+		PosterImageURL:  movie.PosterImageUrl,
+		Ratings:         movie.Ratings,
+	}
 }

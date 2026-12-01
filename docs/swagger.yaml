@@ -4,9 +4,26 @@ definitions:
     properties:
       director:
         type: string
+      duration_minutes:
+        minimum: 1
+        type: integer
+      genre:
+        type: string
       id:
         type: integer
+      poster_image_url:
+        format: uri
+        type: string
+      ratings:
+        description: Synthetic rating for homework exercises.
+        maximum: 9.5
+        minimum: 6
+        multipleOf: 0.1
+        type: number
       title:
+        type: string
+      wikidata_id:
+        example: Q123
         type: string
       year:
         type: integer

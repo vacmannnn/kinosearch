@@ -58,11 +58,33 @@
                 "director": {
                     "type": "string"
                 },
+                "duration_minutes": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "genre": {
+                    "type": "string"
+                },
                 "id": {
                     "type": "integer"
                 },
+                "poster_image_url": {
+                    "type": "string",
+                    "format": "uri"
+                },
+                "ratings": {
+                    "description": "Synthetic rating for homework exercises.",
+                    "type": "number",
+                    "maximum": 9.5,
+                    "minimum": 6,
+                    "multipleOf": 0.1
+                },
                 "title": {
                     "type": "string"
+                },
+                "wikidata_id": {
+                    "type": "string",
+                    "example": "Q123"
                 },
                 "year": {
                     "type": "integer"

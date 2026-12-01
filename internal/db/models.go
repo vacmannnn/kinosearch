@@ -5,8 +5,14 @@
 package db
 
 type Movie struct {
-	ID       int32  `json:"id"`
-	Title    string `json:"title"`
-	Year     int32  `json:"year"`
-	Director string `json:"director"`
+	ID              int32    `json:"id"`
+	Title           string   `json:"title"`
+	Year            int32    `json:"year"`
+	Director        string   `json:"director"`
+	Genre           *string  `json:"genre"`
+	DurationMinutes *int32   `json:"duration_minutes"`
+	WikidataID      *string  `json:"wikidata_id"`
+	PosterPageUrl   *string  `json:"poster_page_url"`
+	Ratings         *float64 `json:"ratings"`
+	PosterImageUrl  *string  `json:"poster_image_url"`
 }

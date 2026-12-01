@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
 	"strconv"
 	"strings"
 	"time"
@@ -19,10 +20,11 @@ import (
 const wikidataEndpoint = "https://query.wikidata.org/sparql"
 
 type movie struct {
-	ID       int
-	Title    string
-	Year     int
-	Director string
+	ID         int
+	Title      string
+	Year       int
+	Director   string
+	WikidataID string
 }
 
 type sparqlResponse struct {
@@ -141,10 +143,11 @@ func fetchMovies(ctx context.Context, limit int) ([]movie, error) {
 		}
 
 		movies = append(movies, movie{
-			ID:       len(movies) + 1,
-			Title:    title,
-			Year:     year,
-			Director: director,
+			ID:         len(movies) + 1,
+			Title:      title,
+			Year:       year,
+			Director:   director,
+			WikidataID: path.Base(binding.Movie.Value),
 		})
 		if len(movies) == limit {
 			break
@@ -183,16 +186,23 @@ func saveMovies(ctx context.Context, movies []movie, truncate bool) error {
 	}
 
 	for _, movie := range movies {
-		_, err := tx.Exec(ctx, `
-			INSERT INTO movies (id, title, year, director)
-			VALUES ($1, $2, $3, $4)
+		result, err := tx.Exec(ctx, `
+			INSERT INTO movies (id, title, year, director, wikidata_id)
+			VALUES ($1, $2, $3, $4, $5)
 			ON CONFLICT (id) DO UPDATE SET
 				title = EXCLUDED.title,
 				year = EXCLUDED.year,
-				director = EXCLUDED.director
-		`, movie.ID, movie.Title, movie.Year, movie.Director)
+				director = EXCLUDED.director,
+				wikidata_id = EXCLUDED.wikidata_id
+			WHERE (movies.title, movies.year, movies.director) =
+			      (EXCLUDED.title, EXCLUDED.year, EXCLUDED.director)
+			  AND (movies.wikidata_id IS NULL OR movies.wikidata_id = EXCLUDED.wikidata_id)
+		`, movie.ID, movie.Title, movie.Year, movie.Director, movie.WikidataID)
 		if err != nil {
 			return err
+		}
+		if result.RowsAffected() != 1 {
+			return fmt.Errorf("movie id %d belongs to a different film; refusing to replace it", movie.ID)
 		}
 	}
 

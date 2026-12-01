@@ -14,7 +14,13 @@ SELECT
     id,
     title,
     year,
-    director
+    director,
+    genre,
+    duration_minutes,
+    wikidata_id,
+    poster_page_url,
+    ratings,
+    poster_image_url
 FROM movies
 ORDER BY id DESC
 LIMIT 1
@@ -28,6 +34,12 @@ func (q *Queries) GetLastMovie(ctx context.Context) (Movie, error) {
 		&i.Title,
 		&i.Year,
 		&i.Director,
+		&i.Genre,
+		&i.DurationMinutes,
+		&i.WikidataID,
+		&i.PosterPageUrl,
+		&i.Ratings,
+		&i.PosterImageUrl,
 	)
 	return i, err
 }
@@ -37,7 +49,13 @@ SELECT
     id,
     title,
     year,
-    director
+    director,
+    genre,
+    duration_minutes,
+    wikidata_id,
+    poster_page_url,
+    ratings,
+    poster_image_url
 FROM movies
 WHERE id = $1
 `
@@ -50,6 +68,12 @@ func (q *Queries) GetMovieByID(ctx context.Context, id int32) (Movie, error) {
 		&i.Title,
 		&i.Year,
 		&i.Director,
+		&i.Genre,
+		&i.DurationMinutes,
+		&i.WikidataID,
+		&i.PosterPageUrl,
+		&i.Ratings,
+		&i.PosterImageUrl,
 	)
 	return i, err
 }

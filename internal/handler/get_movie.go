@@ -10,10 +10,15 @@ import (
 )
 
 type MovieResponse struct {
-	ID       int32  `json:"id"`
-	Title    string `json:"title"`
-	Year     int32  `json:"year"`
-	Director string `json:"director"`
+	ID              int32    `json:"id"`
+	Title           string   `json:"title"`
+	Year            int32    `json:"year"`
+	Director        string   `json:"director"`
+	Genre           *string  `json:"genre,omitempty"`
+	DurationMinutes *int32   `json:"duration_minutes,omitempty" minimum:"1"`
+	WikidataID      *string  `json:"wikidata_id,omitempty" example:"Q123"`
+	PosterImageURL  *string  `json:"poster_image_url,omitempty" format:"uri"`
+	Ratings         *float64 `json:"ratings,omitempty" minimum:"6" maximum:"9.5" multipleOf:"0.1"` // Synthetic rating for homework exercises.
 }
 
 // getMovie returns one movie by id.
@@ -51,8 +56,7 @@ func (h *Handler) getMovie(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(movieResponse(movie)); err != nil {
+	if err := writeMovie(w, movie); err != nil {
 		h.logger.Error("failed to send movie response", "id", id, "error", err)
 	}
 }
@@ -66,11 +70,21 @@ func parseMovieID(path string) (string, bool) {
 	return id, id != "" && !strings.Contains(id, "/")
 }
 
+func writeMovie(w http.ResponseWriter, movie domain.Movie) error {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	return json.NewEncoder(w).Encode(movieResponse(movie))
+}
+
 func movieResponse(movie domain.Movie) MovieResponse {
 	return MovieResponse{
-		ID:       movie.ID,
-		Title:    movie.Title,
-		Year:     movie.Year,
-		Director: movie.Director,
+		ID:              movie.ID,
+		Title:           movie.Title,
+		Year:            movie.Year,
+		Director:        movie.Director,
+		Genre:           movie.Genre,
+		DurationMinutes: movie.DurationMinutes,
+		WikidataID:      movie.WikidataID,
+		PosterImageURL:  movie.PosterImageURL,
+		Ratings:         movie.Ratings,
 	}
 }
